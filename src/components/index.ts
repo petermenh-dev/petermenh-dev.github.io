@@ -28,6 +28,15 @@ export * from './Button/Button.types';
 export { default as Card } from './Card';
 export * from './Card/Card.types';
 
+export { default as CardActionArea } from './CardActionArea';
+export * from './CardActionArea/CardActionArea.types';
+
+export { default as CardContent } from './CardContent';
+export * from './CardContent/CardContent.types';
+
+export { default as CardMedia } from './CardMedia';
+export * from './CardMedia/CardMedia.types';
+
 export { default as Dialog } from './Dialog';
 export * from './Dialog/Dialog.types';
 

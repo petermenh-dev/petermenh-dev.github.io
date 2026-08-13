@@ -1,6 +1,11 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import Card from '../Card';
 import { CardProps } from '../Card.types';
+import CardActionArea from '../../CardActionArea';
+import CardContent from '../../CardContent';
+import CardMedia from '../../CardMedia';
+import Button from '../../Button';
+import Typography from '../../Typography';
 
 const meta: Meta<CardProps> = {
   title: 'Components/Card',
@@ -93,6 +98,111 @@ export const Custom: Story = {
     docs: {
       description: {
         story: `Portrait layout with mock data and placeholders.\n\nTODO: Replace icon, image, and icon row with custom components.\n\nYou can override styles using the style prop.`,
+      },
+    },
+  },
+};
+
+export const MediaContentExample: Story = {
+  args: {
+    rounded: true,
+    elevationVariant: 'low',
+    children: (
+      <div style={{ width: 360 }}>
+        <CardMedia
+          component="img"
+          image="https://images.unsplash.com/photo-1520012218364-4b3f18b94adf?auto=format&fit=crop&w=900&q=80"
+          alt="Mountain lake at sunrise"
+          sx={{ height: 200 }}
+        />
+        <CardContent>
+          <Typography variant="h6" component="h3" sx={{ mb: 1 }}>
+            Mountain Retreat
+          </Typography>
+          <Typography colorVariant="secondary" variant="body2">
+            A calm, scenic destination for weekend getaways with hiking, kayaking, and cozy cabins.
+          </Typography>
+        </CardContent>
+      </div>
+    ),
+  },
+  parameters: {
+    docs: {
+      description: {
+        story: 'Example of CardMedia and CardContent composition for image-first cards.',
+      },
+    },
+  },
+};
+
+export const ActionAreaExample: Story = {
+  args: {
+    rounded: true,
+    elevationVariant: 'medium',
+    children: (
+      <div style={{ width: 360 }}>
+        <CardActionArea>
+          <CardMedia
+            component="img"
+            image="https://images.unsplash.com/photo-1469474968028-56623f02e42e?auto=format&fit=crop&w=900&q=80"
+            alt="Forest path"
+            sx={{ height: 180 }}
+          />
+          <CardContent>
+            <Typography variant="h6" component="h3" sx={{ mb: 1 }}>
+              Explore the Trail
+            </Typography>
+            <Typography colorVariant="secondary" variant="body2">
+              Click anywhere in this area to trigger a primary card interaction.
+            </Typography>
+          </CardContent>
+        </CardActionArea>
+      </div>
+    ),
+  },
+  parameters: {
+    docs: {
+      description: {
+        story: 'Demonstrates CardActionArea wrapping CardMedia and CardContent for full-surface interaction.',
+      },
+    },
+  },
+};
+
+export const MixedActionsExample: Story = {
+  args: {
+    rounded: true,
+    hoverable: true,
+    children: (
+      <div style={{ width: 360 }}>
+        <CardActionArea>
+          <CardMedia
+            component="img"
+            image="https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=900&q=80"
+            alt="City skyline at dusk"
+            sx={{ height: 160 }}
+          />
+          <CardContent sx={{ pb: 1 }}>
+            <Typography variant="h6" component="h3" sx={{ mb: 1 }}>
+              City Night Walk
+            </Typography>
+            <Typography colorVariant="secondary" variant="body2">
+              Build rich cards by combining tappable surfaces with custom content and controls.
+            </Typography>
+          </CardContent>
+        </CardActionArea>
+        <CardContent sx={{ pt: 1 }}>
+          <Button size="small" variant="text">
+            Learn More
+          </Button>
+        </CardContent>
+      </div>
+    ),
+  },
+  parameters: {
+    docs: {
+      description: {
+        story: 'A practical pattern with CardActionArea for primary interaction plus a secondary button action.',
       },
     },
   },
