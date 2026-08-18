@@ -4,12 +4,14 @@ import {
   Avatar,
   Badge,
   Box,
+  Button,
+  Card,
+  CardActionArea,
+  CardContent,
+  CardMedia,
   Paper,
   Typography,
-  Tabs,
 } from './components';
-import Tab from '@mui/material/Tab';
-import { useMediaQuery, useTheme } from '@mui/material';
 import Resume from './components/ResumeReact';
 import ThemeCustomizerPanel, { THEME_CUSTOMIZER_STRIP_WIDTH } from './components/ThemeCustomizer';
 
@@ -18,13 +20,104 @@ const storybookUrl = import.meta.env.DEV
   : './storybook/';
 const resumeUrl = './resume/index.html';
 
+type PortfolioSectionId = 'design-system' | 'resume-html' | 'resume-react';
+
+interface PortfolioSection {
+  id: PortfolioSectionId;
+  title: string;
+  description: string;
+  mediaImage: string;
+  mediaAlt: string;
+}
+
+const PORTFOLIO_SECTIONS: PortfolioSection[] = [
+  {
+    id: 'design-system',
+    title: 'Design System',
+    description: 'Browse the Storybook component library and design tokens.',
+    mediaImage: 'https://images.unsplash.com/photo-1545239351-1141bd82e8a6?auto=format&fit=crop&w=1400&q=80',
+    mediaAlt: 'UI sketches and design boards',
+  },
+  {
+    id: 'resume-html',
+    title: 'Resume (HTML)',
+    description: 'View the standalone HTML resume version.',
+    mediaImage: 'https://images.unsplash.com/photo-1455390582262-044cdead277a?auto=format&fit=crop&w=1400&q=80',
+    mediaAlt: 'Notebook with resume notes',
+  },
+  {
+    id: 'resume-react',
+    title: 'Resume (React)',
+    description: 'Explore the React-based resume presentation.',
+    mediaImage: 'https://images.unsplash.com/photo-1498050108023-c5249f4df085?auto=format&fit=crop&w=1400&q=80',
+    mediaAlt: 'Developer workstation with code',
+  },
+];
+
 export default function Home() {
-  const [tabIndex, setTabIndex] = React.useState(0); // Home tab is default
-  const theme = useTheme();
-  const horizontalGutterPx = parseFloat(theme.spacing(4)) || 32;
-  const useScrollableTabs = useMediaQuery(
-    `(max-width:${900 + THEME_CUSTOMIZER_STRIP_WIDTH + horizontalGutterPx}px)`,
-  );
+  const [selectedSectionId, setSelectedSectionId] = React.useState<PortfolioSectionId | null>(null);
+
+  const renderSectionContent = (sectionId: PortfolioSectionId) => {
+    if (sectionId === 'design-system' && storybookUrl) {
+      return (
+        <Paper rounded elevation={3} noPadding sx={{ width: '100%', overflow: 'hidden' }}>
+          <Box
+            sx={{
+              p: '0.85rem 1rem',
+              fontWeight: 700,
+              borderBottom: '2px solid',
+              borderColor: 'divider',
+              backgroundColor: 'background.paper',
+            }}
+          >
+            Design System (Storybook)
+          </Box>
+          <iframe
+            style={{ width: '100%', minHeight: 720, height: '80vh', border: 0, display: 'block', background: '#fff' }}
+            src={storybookUrl}
+            title="Design System Storybook"
+          />
+        </Paper>
+      );
+    }
+
+    if (sectionId === 'design-system') {
+      return (
+        <Paper rounded elevation={3} sx={{ width: '100%', p: 2 }}>
+          <Typography variant="body1" sx={{ color: 'text.secondary' }}>
+            Storybook is unavailable right now.
+          </Typography>
+        </Paper>
+      );
+    }
+
+    if (sectionId === 'resume-html') {
+      return (
+        <Paper rounded elevation={3} noPadding sx={{ width: '100%', overflow: 'hidden' }}>
+          <Box
+            sx={{
+              p: '0.85rem 1rem',
+              fontWeight: 700,
+              borderBottom: '2px solid',
+              borderColor: 'divider',
+              backgroundColor: 'background.paper',
+            }}
+          >
+            Resume (HTML)
+          </Box>
+          <iframe
+            style={{ width: '100%', minHeight: 720, height: '80vh', border: 0, display: 'block', background: '#fff' }}
+            src={resumeUrl}
+            title="Resume HTML"
+          />
+        </Paper>
+      );
+    }
+
+    return <Resume />;
+  };
+
+  const selectedSection = PORTFOLIO_SECTIONS.find((section) => section.id === selectedSectionId);
 
   return (
     <Box
@@ -45,34 +138,20 @@ export default function Home() {
           title="Peter Menh"
           onTitleClick={() => { window.location.href = '/'; }}
         />
-        {/* Tabs for content panels */}
         <Box
           sx={{
-            width: `min(900px, calc(100vw - ${THEME_CUSTOMIZER_STRIP_WIDTH}px))`,
+            width: `min(1200px, calc(100vw - ${THEME_CUSTOMIZER_STRIP_WIDTH}px))`,
             maxWidth: '100%',
             boxSizing: 'border-box',
             px: { xs: 1, sm: 2 },
             mx: 'auto',
             mt: 2,
+            pb: 3,
           }}
         >
-          <Tabs
-            value={tabIndex}
-            onChange={(_, v) => setTabIndex(v)}
-            aria-label="Portfolio content panels"
-            variant={useScrollableTabs ? 'scrollable' : 'fullWidth'}
-            scrollButtons={useScrollableTabs ? 'auto' : false}
-            allowScrollButtonsMobile
-          >
-            <Tab label="Home" />
-            <Tab label="Design System" />
-            <Tab label="Resume (HTML)" />
-            <Tab label="Resume (React)" />
-          </Tabs>
-          {/* Tab panels */}
-          {tabIndex === 0 && (
-            <Box sx={{ mt: 2 }}>
-              <Paper rounded elevation={3}>
+          {!selectedSectionId && (
+            <>
+              <Paper rounded elevation={3} className="profile-card">
                 <Box
                   sx={{
                     display: 'flex',
@@ -92,67 +171,79 @@ export default function Home() {
                   </Typography>
                 </Box>
               </Paper>
-              {/* <Divider spacing="large" sx={{ my: '2.5rem' }} />
-              <Card>
-                <Box sx={{ p: '1.5rem' }}>
-                  <Typography variant="h5" sx={{ fontWeight: 600, mb: '0.5rem' }} gutterBottom>
-                    Featured Projects
-                  </Typography>
-                  <Typography variant="body2" sx={{ mb: '1rem', color: 'text.secondary' }}>
-                    Explore my latest work and open source contributions.
-                  </Typography>
-                  <Button
-                    color="primary"
-                    variant="contained"
-                    onClick={() => window.location.href = '#projects'}
-                  >
-                    View Projects
-                  </Button>
-                </Box>
-              </Card> */}
+
+              <Box
+                sx={{
+                  mt: 2,
+                  display: 'grid',
+                  gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))',
+                  gap: 2,
+                  alignItems: 'stretch',
+                }}
+              >
+                {PORTFOLIO_SECTIONS.map((section) => {
+                  return (
+                    <Card
+                      key={section.id}
+                      rounded
+                      hoverable
+                      elevationVariant="low"
+                      sx={{
+                        height: '100%',
+                      }}
+                    >
+                      <CardActionArea
+                        onClick={() => setSelectedSectionId(section.id)}
+                        aria-label={`Show ${section.title}`}
+                      >
+                        <CardMedia
+                          component="img"
+                          image={section.mediaImage}
+                          alt={section.mediaAlt}
+                          sx={{ height: { xs: 140, sm: 160 } }}
+                        />
+                        <CardContent>
+                          <Typography variant="h6" sx={{ fontWeight: 700, mb: 0.75 }}>
+                            {section.title}
+                          </Typography>
+                          <Typography variant="body2" sx={{ color: 'text.secondary' }}>
+                            {section.description}
+                          </Typography>
+                        </CardContent>
+                      </CardActionArea>
+                    </Card>
+                  );
+                })}
+              </Box>
+            </>
+          )}
+
+          {selectedSectionId && selectedSection && (
+            <Box sx={{ mt: 1 }}>
+              <Box
+                sx={{
+                  display: 'flex',
+                  alignItems: { xs: 'flex-start', sm: 'center' },
+                  justifyContent: 'space-between',
+                  gap: 1,
+                  mb: 2,
+                  flexDirection: { xs: 'column', sm: 'row' },
+                }}
+              >
+                <Button
+                  variant="outlined"
+                  onClick={() => setSelectedSectionId(null)}
+                >
+                  Back
+                </Button>
+                <Typography variant="h5" sx={{ fontWeight: 700 }}>
+                  {selectedSection.title}
+                </Typography>
+              </Box>
+
+              {renderSectionContent(selectedSectionId)}
             </Box>
           )}
-          {tabIndex === 1 && storybookUrl && (
-            <Paper rounded elevation={3} noPadding sx={{ width: '100%', overflow: 'hidden', mt: 2 }}>
-              <Box
-                sx={{
-                  p: '0.85rem 1rem',
-                  fontWeight: 700,
-                  borderBottom: '2px solid',
-                  borderColor: 'divider',
-                  backgroundColor: 'background.paper',
-                }}
-              >
-                Design System (Storybook)
-              </Box>
-              <iframe
-                style={{ width: '100%', minHeight: 720, height: '80vh', border: 0, display: 'block', background: '#fff' }}
-                src={storybookUrl}
-                title="Design System Storybook"
-              />
-            </Paper>
-          )}
-          {tabIndex === 2 && (
-            <Paper rounded elevation={3} noPadding sx={{ width: '100%', overflow: 'hidden', mt: 2 }}>
-              <Box
-                sx={{
-                  p: '0.85rem 1rem',
-                  fontWeight: 700,
-                  borderBottom: '2px solid',
-                  borderColor: 'divider',
-                  backgroundColor: 'background.paper',
-                }}
-              >
-                Resume (HTML)
-              </Box>
-              <iframe
-                style={{ width: '100%', minHeight: 720, height: '80vh', border: 0, display: 'block', background: '#fff' }}
-                src={resumeUrl}
-                title="Resume HTML"
-              />
-            </Paper>
-          )}
-          {tabIndex === 3 && <Resume />}
         </Box>
       </Box>
     </Box>
