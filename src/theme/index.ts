@@ -22,6 +22,24 @@ export {
 // from '../../theme' still see the CustomTheme typings at compile time.
 // ---------------------------------------------------------------------------
 import { createTheme } from '@mui/material/styles';
+import {
+  COLOR_BACKGROUND_DARK,
+  COLOR_BACKGROUND_LIGHT,
+  COLOR_OFF_WHITE,
+  COLOR_OUTLINE_LIGHT,
+  COLOR_PRIMARY_GREEN,
+  COLOR_PRIMARY_GREEN_BRIGHT,
+  COLOR_PRIMARY_GREEN_DARK,
+  COLOR_PRIMARY_GREEN_HOVER,
+  COLOR_PRIMARY_GREEN_LINK,
+  COLOR_PRIMARY_GREEN_LINK_HOVER,
+  COLOR_PRIMARY_GREEN_SOFT,
+  COLOR_SURFACE_DARK,
+  COLOR_SURFACE_LIGHT,
+  COLOR_SURFACE_MINT_TINT,
+  COLOR_TEXT_DARK_CONTRAST,
+  COLOR_TEXT_MUTED_LIGHT,
+} from './colors';
 
 // Extend the Theme interface to include your custom properties
 declare module '@mui/material/styles' {
@@ -54,30 +72,30 @@ const customBorderRadius = {
   veryRound: '40px',
 };
 
-const accentGreen = '#3fc443';
-const accentGreenDark = '#2e8e31';
-const surfaceLight = '#ffffff';
-const surfaceDark = '#101311';
-const outlineDark = '#111111';
-const outlineLight = '#f5f7f4';
+const accentGreen = COLOR_PRIMARY_GREEN;
+const accentGreenDark = COLOR_PRIMARY_GREEN_DARK;
+const surfaceLight = COLOR_SURFACE_LIGHT;
+const surfaceDark = COLOR_SURFACE_DARK;
+const outlineDark = COLOR_OUTLINE_LIGHT;
+const outlineLight = COLOR_OFF_WHITE;
 
 export const theme = createTheme({
   palette: {
     primary: {
       main: accentGreen,
       dark: accentGreenDark,
-      contrastText: '#091109',
+      contrastText: COLOR_TEXT_DARK_CONTRAST,
     },
     secondary: {
       main: surfaceDark,
       contrastText: surfaceLight,
     },
     text: {
-      primary: '#101311',
-      secondary: '#36503a',
+      primary: COLOR_BACKGROUND_DARK,
+      secondary: COLOR_TEXT_MUTED_LIGHT,
     },
     background: {
-      default: '#f4fff2',
+      default: COLOR_BACKGROUND_LIGHT,
       paper: surfaceLight,
     },
     divider: outlineDark,
@@ -116,19 +134,19 @@ export const theme = createTheme({
         }
         body {
           font-family: Arial, Helvetica, sans-serif;
-          background-color: #f4fff2;
-          color: #101311;
+          background-color: ${COLOR_BACKGROUND_LIGHT};
+          color: ${COLOR_BACKGROUND_DARK};
           line-height: 1.6;
           min-width: 320px;
           min-height: 100vh;
           overflow-y: scroll;
         }
         a {
-          color: #1f6b35;
+          color: ${COLOR_PRIMARY_GREEN_LINK};
           text-decoration: none;
         }
         a:hover {
-          color: #2d9449;
+          color: ${COLOR_PRIMARY_GREEN_LINK_HOVER};
         }
         img {
           max-width: 100%;
@@ -192,20 +210,20 @@ export const theme = createTheme({
           boxShadow: 'none',
           textTransform: 'none',
           '&:focus, &:focus-visible': {
-            outline: '3px solid #7dff81',
+            outline: `3px solid ${COLOR_PRIMARY_GREEN_SOFT}`,
             outlineOffset: 2,
           },
           '&:hover': {
             boxShadow: 'none',
-            borderColor: '#3fa85a',
+            borderColor: COLOR_PRIMARY_GREEN_HOVER,
           },
         },
         containedPrimary: {
           backgroundColor: accentGreen,
           borderColor: outlineDark,
-          color: '#091109',
+          color: COLOR_TEXT_DARK_CONTRAST,
           '&:hover': {
-            backgroundColor: '#6af06f',
+            backgroundColor: COLOR_PRIMARY_GREEN_BRIGHT,
           },
         },
         containedSecondary: {
@@ -213,7 +231,7 @@ export const theme = createTheme({
           borderColor: surfaceLight,
           color: surfaceLight,
           '&:hover': {
-            backgroundColor: '#1a1f1b',
+            backgroundColor: COLOR_SURFACE_DARK,
           },
         },
         outlinedPrimary: {
@@ -221,7 +239,7 @@ export const theme = createTheme({
           borderColor: outlineDark,
           color: outlineDark,
           '&:hover': {
-            backgroundColor: '#efffe9',
+            backgroundColor: COLOR_SURFACE_MINT_TINT,
             borderColor: outlineDark,
           },
         },
@@ -230,7 +248,7 @@ export const theme = createTheme({
           borderColor: surfaceLight,
           color: surfaceLight,
           '&:hover': {
-            backgroundColor: '#1a1f1b',
+            backgroundColor: COLOR_SURFACE_DARK,
             borderColor: surfaceLight,
           },
         },

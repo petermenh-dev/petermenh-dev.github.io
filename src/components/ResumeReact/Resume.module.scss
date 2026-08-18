@@ -6,9 +6,9 @@
   margin: 2rem auto;
   font-family: 'Inter', Arial, sans-serif;
   font-size: 14px;
-  color: #111;
-  background: #fff;
-  border: 2px solid #111;
+  color: var(--color-neutral-900);
+  background: var(--color-neutral-100);
+  border: 2px solid var(--color-neutral-900);
   border-radius: 8px;
   overflow: hidden;
 }
@@ -16,7 +16,7 @@
 .resumeHeader {
   grid-column: 1 / -1;
   padding: 1.5rem 2rem;
-  border-bottom: 2px solid #111;
+  border-bottom: 2px solid var(--color-neutral-900);
 
   h1 {
     font-size: 1.8rem;
@@ -29,19 +29,19 @@
   font-size: 1rem;
   font-weight: 600;
   margin-top: 2px;
-  color: #3fc443;
+  color: var(--color-primary-main);
 }
 
 .contact {
   font-size: 0.82rem;
   margin-top: 4px;
-  color: #444;
+  color: var(--color-neutral-700);
 }
 
 .headerMeta {
   font-size: 0.82rem;
   margin-top: 4px;
-  color: #444;
+  color: var(--color-neutral-700);
 }
 
 .headerSummary {
@@ -54,8 +54,8 @@
 .sidebar {
   grid-column: 1;
   padding: 1.5rem 1rem;
-  background: #f4fff2;
-  border-right: 2px solid #111;
+  background: var(--color-background-default);
+  border-right: 2px solid var(--color-neutral-900);
   display: flex;
   flex-direction: column;
   gap: 1.5rem;
@@ -66,8 +66,8 @@
   font-size: 0.78rem;
   text-transform: uppercase;
   letter-spacing: 0.08em;
-  color: #3fc443;
-  border-bottom: 1px solid #3fc443;
+  color: var(--color-primary-main);
+  border-bottom: 1px solid var(--color-primary-main);
   padding-bottom: 4px;
   margin-bottom: 8px;
 }
@@ -79,7 +79,7 @@
 }
 
 .muted {
-  color: #666;
+  color: var(--color-neutral-500);
   font-size: 0.78rem;
 }
 
@@ -92,7 +92,7 @@
 .skillCategory {
   font-size: 0.75rem;
   font-weight: 600;
-  color: #444;
+  color: var(--color-neutral-700);
   margin-top: 6px;
 }
 
@@ -103,8 +103,8 @@
 }
 
 .skill {
-  background: #fff;
-  border: 1px solid #111;
+  background: var(--color-neutral-100);
+  border: 1px solid var(--color-neutral-900);
   border-radius: 4px;
   padding: 1px 6px;
   font-size: 0.72rem;
@@ -140,7 +140,7 @@
 
     time {
       font-size: 0.78rem;
-      color: #666;
+      color: var(--color-neutral-500);
       white-space: nowrap;
     }
   }
@@ -150,13 +150,13 @@
     padding-left: 18px;
     font-size: 0.82rem;
     line-height: 1.5;
-    color: #222;
+    color: var(--color-neutral-800);
   }
 }
 
 .company {
   font-weight: 400;
-  color: #555;
+  color: var(--color-neutral-600);
 }
 
 .certifications {

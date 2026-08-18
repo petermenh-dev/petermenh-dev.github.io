@@ -5,6 +5,24 @@
 
 import { createTheme } from '@mui/material/styles';
 import type { ThemeSettings } from './customization';
+import {
+  COLOR_BACKGROUND_DARK,
+  COLOR_BACKGROUND_LIGHT,
+  COLOR_NEUTRAL_100,
+  COLOR_NEUTRAL_500,
+  COLOR_NEUTRAL_600,
+  COLOR_NEUTRAL_700,
+  COLOR_NEUTRAL_800,
+  COLOR_NEUTRAL_900,
+  COLOR_OFF_WHITE,
+  COLOR_OUTLINE_LIGHT,
+  COLOR_SURFACE_DARK,
+  COLOR_SURFACE_LIGHT,
+  COLOR_TEXT_DARK_CONTRAST,
+  COLOR_TEXT_MUTED_DARK,
+  COLOR_TEXT_MUTED_LIGHT,
+  COLOR_WHITE,
+} from './colors';
 
 // Extend MUI theme types to include our custom border radius tokens.
 declare module '@mui/material/styles' {
@@ -50,10 +68,10 @@ export function buildTheme(settings: ThemeSettings) {
   const isDark = mode === 'dark';
 
   // Surface and outline colors derived from palette mode
-  const surfaceColor = isDark ? '#1a1f1b' : '#ffffff';
-  const outlineColor = isDark ? '#f5f7f4' : '#111111';
-  const secondaryMain = isDark ? '#f4fff2' : '#101311';
-  const secondaryContrast = isDark ? '#101311' : '#f4fff2';
+  const surfaceColor = isDark ? COLOR_SURFACE_DARK : COLOR_SURFACE_LIGHT;
+  const outlineColor = isDark ? COLOR_OFF_WHITE : COLOR_OUTLINE_LIGHT;
+  const secondaryMain = isDark ? COLOR_BACKGROUND_LIGHT : COLOR_BACKGROUND_DARK;
+  const secondaryContrast = isDark ? COLOR_BACKGROUND_DARK : COLOR_BACKGROUND_LIGHT;
 
   // Border radius values scaled by the user's factor
   const baseRadius = Math.round(borderRadiusScale * 8);
@@ -73,7 +91,7 @@ export function buildTheme(settings: ThemeSettings) {
       mode,
       primary: {
         main: primaryColor,
-        contrastText: isDark ? '#ffffff' : '#091109',
+        contrastText: isDark ? COLOR_WHITE : COLOR_TEXT_DARK_CONTRAST,
       },
       secondary: {
         main: secondaryMain,
@@ -81,7 +99,7 @@ export function buildTheme(settings: ThemeSettings) {
       },
       text: {
         primary: textColor,
-        secondary: isDark ? '#a0c4a8' : '#36503a',
+        secondary: isDark ? COLOR_TEXT_MUTED_DARK : COLOR_TEXT_MUTED_LIGHT,
       },
       background: {
         default: backgroundColor,
@@ -104,6 +122,21 @@ export function buildTheme(settings: ThemeSettings) {
     components: {
       MuiCssBaseline: {
         styleOverrides: `
+          :root {
+            --color-neutral-100: ${COLOR_NEUTRAL_100};
+            --color-neutral-900: ${COLOR_NEUTRAL_900};
+            --color-neutral-800: ${COLOR_NEUTRAL_800};
+            --color-neutral-700: ${COLOR_NEUTRAL_700};
+            --color-neutral-600: ${COLOR_NEUTRAL_600};
+            --color-neutral-500: ${COLOR_NEUTRAL_500};
+            --color-background-default: ${backgroundColor};
+            --color-text-primary: ${textColor};
+            --color-surface: ${surfaceColor};
+            --color-outline: ${outlineColor};
+            --color-primary-main: ${primaryColor};
+            --color-secondary-main: ${secondaryMain};
+            --color-secondary-contrast: ${secondaryContrast};
+          }
           html {
             font-synthesis: none;
             text-rendering: optimizeLegibility;
@@ -154,8 +187,8 @@ export function buildTheme(settings: ThemeSettings) {
       MuiAppBar: {
         styleOverrides: {
           root: {
-            backgroundColor: isDark ? '#1a1f1b' : '#101311',
-            color: isDark ? textColor : '#f4fff2',
+            backgroundColor: isDark ? COLOR_SURFACE_DARK : COLOR_BACKGROUND_DARK,
+            color: isDark ? textColor : COLOR_BACKGROUND_LIGHT,
             borderBottom: `2px solid ${outlineColor}`,
             boxShadow: 'none',
           },

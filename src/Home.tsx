@@ -163,7 +163,7 @@ export default function Home() {
                   <Badge badgeContent={<span>New</span>} color="secondary" sx={{ mb: '0.5rem' }}>
                     <Avatar size="xlarge" bordered src="/avatar.png" alt="Peter Menh" />
                   </Badge>
-                  <Typography variant="h4" sx={{ mt: '0.75rem', fontWeight: 700 }}>
+                  <Typography variant="h4" sx={{ mt: '0.75rem', color: 'text.secondary', fontWeight: 700 }}>
                     Peter Menh
                   </Typography>
                   <Typography variant="body1" sx={{ mt: '0.5rem', mb: '1rem', textAlign: 'center', color: 'text.secondary' }}>

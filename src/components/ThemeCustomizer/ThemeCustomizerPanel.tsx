@@ -7,18 +7,17 @@
 import React from 'react';
 import {
   Box,
-  FormControl,
   IconButton,
-  InputLabel,
-  MenuItem,
-  Select,
-  Slider,
-  Switch,
-  ToggleButton,
   ToggleButtonGroup,
   Tooltip,
   Typography,
 } from '@mui/material';
+import Autocomplete from '../Autocomplete';
+import NumberField from '../NumberField';
+import Slider from '../Slider';
+import Switch from '../Switch';
+import TextField from '../TextField';
+import ToggleButton from '../ToggleButton';
 import PaletteIcon from '@mui/icons-material/Palette';
 import ChevronLeftIcon from '@mui/icons-material/ChevronLeft';
 import RestartAltIcon from '@mui/icons-material/RestartAlt';
@@ -29,6 +28,50 @@ import { AVAILABLE_FONTS } from '../../theme/customization';
 
 export const THEME_CUSTOMIZER_STRIP_WIDTH = 56;
 const PANEL_WIDTH = 280; // expanded panel portion (total visible = STRIP_WIDTH + PANEL_WIDTH)
+const HEX_REGEX = /^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/;
+
+function normalizeHex(input: string): string | null {
+  const trimmed = input.trim();
+  if (!trimmed) {
+    return null;
+  }
+
+  const withHash = trimmed.startsWith('#') ? trimmed : `#${trimmed}`;
+  if (!HEX_REGEX.test(withHash)) {
+    return null;
+  }
+
+  return withHash.toLowerCase();
+}
+
+function getStepPrecision(step: number): number {
+  const stepText = String(step);
+  const dotIndex = stepText.indexOf('.');
+  return dotIndex === -1 ? 0 : stepText.length - dotIndex - 1;
+}
+
+function normalizeNumberInput(
+  input: string,
+  min: number,
+  max: number,
+  step: number,
+): number | null {
+  const trimmed = input.trim();
+  if (!trimmed) {
+    return null;
+  }
+
+  const parsed = Number(trimmed);
+  if (!Number.isFinite(parsed)) {
+    return null;
+  }
+
+  const clamped = Math.min(max, Math.max(min, parsed));
+  const snapped = Math.round((clamped - min) / step) * step + min;
+  const precision = getStepPrecision(step);
+
+  return Number(snapped.toFixed(precision));
+}
 
 // ─── Internal layout helpers ──────────────────────────────────────────────────
 
@@ -54,7 +97,7 @@ function ControlRow({ label, children }: { label: string; children: React.ReactN
   );
 }
 
-/** Native color picker paired with a hex readout label. Debounces theme updates to avoid lag. */
+/** Color picker paired with a validated hex text input. */
 function ColorControl({
   label,
   value,
@@ -67,25 +110,59 @@ function ColorControl({
   const [localValue, setLocalValue] = React.useState(value);
   const timerRef = React.useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  // Sync when external value changes (e.g. reset)
   React.useEffect(() => {
     setLocalValue(value);
   }, [value]);
 
-  const handleChange = (hex: string) => {
+  React.useEffect(() => {
+    return () => {
+      if (timerRef.current) {
+        clearTimeout(timerRef.current);
+      }
+    };
+  }, []);
+
+  const handleColorPickerChange = (hex: string) => {
     setLocalValue(hex);
-    if (timerRef.current) clearTimeout(timerRef.current);
-    timerRef.current = setTimeout(() => onChange(hex), 80);
+    if (timerRef.current) {
+      clearTimeout(timerRef.current);
+    }
+
+    // Avoid re-rendering the full theme tree for every dragged pixel.
+    timerRef.current = setTimeout(() => {
+      onChange(hex);
+    }, 30);
+  };
+
+  const handleTextBlur = () => {
+    if (timerRef.current) {
+      clearTimeout(timerRef.current);
+      timerRef.current = null;
+    }
+
+    if (localValue.trim() === '') {
+      setLocalValue(value);
+      return;
+    }
+
+    const normalized = normalizeHex(localValue);
+    if (!normalized) {
+      setLocalValue(value);
+      return;
+    }
+
+    setLocalValue(normalized);
+    onChange(normalized);
   };
 
   return (
     <ControlRow label={label}>
-      <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
+      <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
         <Box
           component="input"
           type="color"
           value={localValue}
-          onChange={(e: React.ChangeEvent<HTMLInputElement>) => handleChange(e.target.value)}
+          onChange={(e: React.ChangeEvent<HTMLInputElement>) => handleColorPickerChange(e.target.value)}
           sx={{
             width: 40,
             height: 40,
@@ -97,9 +174,17 @@ function ColorControl({
             backgroundColor: 'transparent',
           }}
         />
-        <Typography variant="body2" sx={{ fontFamily: 'monospace', color: 'text.secondary' }}>
-          {localValue}
-        </Typography>
+        <TextField
+          size="small"
+          fullWidth
+          rounded
+          value={localValue}
+          placeholder="#rrggbb"
+          onChange={(e) => setLocalValue(e.target.value)}
+          onBlur={handleTextBlur}
+          error={localValue.trim() !== '' && normalizeHex(localValue) === null}
+          helperText="Hex color"
+        />
       </Box>
     </ControlRow>
   );
@@ -139,6 +224,64 @@ function ExpandableSection({ title, children }: { title: string; children: React
 export default function ThemeCustomizerPanel() {
   const [expanded, setExpanded] = React.useState(false);
   const { settings, updateSetting, resetSettings } = useThemeCustomization();
+  const fontOptions = React.useMemo(
+    () => AVAILABLE_FONTS.map((font) => ({ label: font, value: font })),
+    [],
+  );
+
+  const selectedFontOption = React.useMemo(
+    () => fontOptions.find((option) => option.value === settings.fontFamily) ?? fontOptions[0],
+    [fontOptions, settings.fontFamily],
+  );
+
+  const [borderRadiusInput, setBorderRadiusInput] = React.useState(String(settings.borderRadiusScale));
+  const [fontSizeInput, setFontSizeInput] = React.useState(String(settings.baseFontSize));
+  const [spacingInput, setSpacingInput] = React.useState(String(settings.spacingScale));
+
+  React.useEffect(() => {
+    setBorderRadiusInput(String(settings.borderRadiusScale));
+  }, [settings.borderRadiusScale]);
+
+  React.useEffect(() => {
+    setFontSizeInput(String(settings.baseFontSize));
+  }, [settings.baseFontSize]);
+
+  React.useEffect(() => {
+    setSpacingInput(String(settings.spacingScale));
+  }, [settings.spacingScale]);
+
+  const commitBorderRadiusInput = () => {
+    const normalized = normalizeNumberInput(borderRadiusInput, 0, 3, 0.25);
+    if (normalized === null) {
+      setBorderRadiusInput(String(settings.borderRadiusScale));
+      return;
+    }
+
+    updateSetting('borderRadiusScale', normalized);
+    setBorderRadiusInput(String(normalized));
+  };
+
+  const commitFontSizeInput = () => {
+    const normalized = normalizeNumberInput(fontSizeInput, 12, 20, 1);
+    if (normalized === null) {
+      setFontSizeInput(String(settings.baseFontSize));
+      return;
+    }
+
+    updateSetting('baseFontSize', normalized);
+    setFontSizeInput(String(normalized));
+  };
+
+  const commitSpacingInput = () => {
+    const normalized = normalizeNumberInput(spacingInput, 4, 16, 2);
+    if (normalized === null) {
+      setSpacingInput(String(settings.spacingScale));
+      return;
+    }
+
+    updateSetting('spacingScale', normalized);
+    setSpacingInput(String(normalized));
+  };
 
   return (
     <Box
@@ -257,9 +400,26 @@ export default function ThemeCustomizerPanel() {
                 onChange={v => updateSetting('textColor', v)}
               />
               <ControlRow label="Border Radius">
+                <NumberField
+                  size="small"
+                  fullWidth
+                  rounded
+                  label="Scale (0 - 3)"
+                  value={borderRadiusInput}
+                  min={0}
+                  max={3}
+                  step={0.25}
+                  onChange={(event) => setBorderRadiusInput(event.target.value)}
+                  onBlur={commitBorderRadiusInput}
+                  sx={{ mb: 1.5 }}
+                />
                 <Slider
                   value={settings.borderRadiusScale}
-                  onChange={(_, value) => updateSetting('borderRadiusScale', value as number)}
+                  onChange={(_, value) => {
+                    const nextValue = value as number;
+                    updateSetting('borderRadiusScale', nextValue);
+                    setBorderRadiusInput(String(nextValue));
+                  }}
                   min={0}
                   max={3}
                   step={0.25}
@@ -283,25 +443,43 @@ export default function ThemeCustomizerPanel() {
 
             <ExpandableSection title="Typography">
               <ControlRow label="Font Family">
-                <FormControl fullWidth size="small">
-                  <InputLabel>Font</InputLabel>
-                  <Select
-                    value={settings.fontFamily}
-                    label="Font"
-                    onChange={e => updateSetting('fontFamily', e.target.value as string)}
-                  >
-                    {AVAILABLE_FONTS.map(font => (
-                      <MenuItem key={font} value={font} style={{ fontFamily: font }}>
-                        {font}
-                      </MenuItem>
-                    ))}
-                  </Select>
-                </FormControl>
+                <Autocomplete
+                  size="small"
+                  fullWidth
+                  rounded
+                  disableClearable
+                  label="Font"
+                  options={fontOptions}
+                  value={selectedFontOption}
+                  onChange={(_, option) => {
+                    const selected = option as { label: string; value: string } | null;
+                    if (selected) {
+                      updateSetting('fontFamily', selected.value);
+                    }
+                  }}
+                />
               </ControlRow>
               <ControlRow label={`Base Font Size: ${settings.baseFontSize}px`}>
+                <NumberField
+                  size="small"
+                  fullWidth
+                  rounded
+                  label="Base Font Size"
+                  value={fontSizeInput}
+                  min={12}
+                  max={20}
+                  step={1}
+                  onChange={(event) => setFontSizeInput(event.target.value)}
+                  onBlur={commitFontSizeInput}
+                  sx={{ mb: 1.5 }}
+                />
                 <Slider
                   value={settings.baseFontSize}
-                  onChange={(_, value) => updateSetting('baseFontSize', value as number)}
+                  onChange={(_, value) => {
+                    const nextValue = value as number;
+                    updateSetting('baseFontSize', nextValue);
+                    setFontSizeInput(String(nextValue));
+                  }}
                   min={12}
                   max={20}
                   step={1}
@@ -314,9 +492,26 @@ export default function ThemeCustomizerPanel() {
                 />
               </ControlRow>
               <ControlRow label={`Spacing Unit: ${settings.spacingScale}px`}>
+                <NumberField
+                  size="small"
+                  fullWidth
+                  rounded
+                  label="Spacing Unit"
+                  value={spacingInput}
+                  min={4}
+                  max={16}
+                  step={2}
+                  onChange={(event) => setSpacingInput(event.target.value)}
+                  onBlur={commitSpacingInput}
+                  sx={{ mb: 1.5 }}
+                />
                 <Slider
                   value={settings.spacingScale}
-                  onChange={(_, value) => updateSetting('spacingScale', value as number)}
+                  onChange={(_, value) => {
+                    const nextValue = value as number;
+                    updateSetting('spacingScale', nextValue);
+                    setSpacingInput(String(nextValue));
+                  }}
                   min={4}
                   max={16}
                   step={2}
