@@ -7,7 +7,7 @@ export const COLOR_WHITE = '#ffffff';
 export const COLOR_OFF_WHITE = '#f5f7f4';
 
 export const COLOR_BACKGROUND_LIGHT = '#f4fff2';
-export const COLOR_BACKGROUND_DARK = '#25282f';
+export const COLOR_BACKGROUND_DARK = '#003633';
 
 export const COLOR_SURFACE_LIGHT = COLOR_WHITE;
 export const COLOR_SURFACE_DARK = '#1a1f1b';

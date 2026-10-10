@@ -31,6 +31,7 @@ export function saveThemeSettings(settings: ThemeSettings): void {
  * Returns null if nothing is saved, data is corrupt, or the 24-hour TTL has expired.
  */
 export function loadThemeSettings(): ThemeSettings | null {
+  return null;
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) return null;
