@@ -5,6 +5,8 @@
 
 import { createTheme } from '@mui/material/styles';
 import type { ThemeSettings } from './customization';
+import { resolveSemanticTokens } from './tokens';
+import type { SemanticThemeTokens } from './tokens';
 import {
   COLOR_BACKGROUND_DARK,
   COLOR_BACKGROUND_LIGHT,
@@ -34,6 +36,7 @@ declare module '@mui/material/styles' {
       rounded: string;
       veryRound: string;
     };
+    semanticTokens: SemanticThemeTokens;
   }
 
   interface ThemeOptions {
@@ -44,6 +47,7 @@ declare module '@mui/material/styles' {
       rounded?: string;
       veryRound?: string;
     };
+    semanticTokens?: SemanticThemeTokens;
   }
 }
 
@@ -66,12 +70,19 @@ export function buildTheme(settings: ThemeSettings) {
   } = settings;
 
   const isDark = mode === 'dark';
+  const semanticTokens = resolveSemanticTokens({
+    mode,
+    primaryColor,
+    backgroundColor,
+    textColor,
+    buttonTextColor,
+  });
 
-  // Surface and outline colors derived from palette mode
-  const surfaceColor = isDark ? COLOR_SURFACE_DARK : COLOR_SURFACE_LIGHT;
-  const outlineColor = isDark ? COLOR_OFF_WHITE : COLOR_OUTLINE_LIGHT;
-  const secondaryMain = isDark ? COLOR_BACKGROUND_LIGHT : COLOR_BACKGROUND_DARK;
-  const secondaryContrast = isDark ? COLOR_BACKGROUND_DARK : COLOR_BACKGROUND_LIGHT;
+  // Surface and outline colors derived from semantic token intent and palette mode
+  const surfaceColor = isDark ? semanticTokens.color.bg.page.alternate : semanticTokens.color.bg.canvas.elevated;
+  const outlineColor = semanticTokens.color.border.default;
+  const secondaryMain = semanticTokens.color.action.secondary.default;
+  const secondaryContrast = semanticTokens.color.action.secondary.text;
 
   // Border radius values scaled by the user's factor
   const baseRadius = Math.round(borderRadiusScale * 8);
@@ -87,25 +98,26 @@ export function buildTheme(settings: ThemeSettings) {
   const bodyFilter = invertColors ? 'invert(1) hue-rotate(180deg)' : 'none';
 
   return createTheme({
+    semanticTokens,
     palette: {
       mode,
       primary: {
-        main: primaryColor,
-        contrastText: isDark ? COLOR_WHITE : COLOR_TEXT_DARK_CONTRAST,
+        main: semanticTokens.color.action.primary.default,
+        contrastText: semanticTokens.color.action.primary.text,
       },
       secondary: {
         main: secondaryMain,
         contrastText: secondaryContrast,
       },
       text: {
-        primary: textColor,
-        secondary: isDark ? COLOR_TEXT_MUTED_DARK : COLOR_TEXT_MUTED_LIGHT,
+        primary: semanticTokens.color.text.primary,
+        secondary: semanticTokens.color.text.secondary,
       },
       background: {
-        default: backgroundColor,
-        paper: surfaceColor,
+        default: semanticTokens.color.bg.canvas.default,
+        paper: semanticTokens.color.bg.canvas.elevated,
       },
-      divider: outlineColor,
+      divider: semanticTokens.color.border.default,
     },
     typography: {
       fontFamily: `"${fontFamily}", Helvetica, sans-serif`,
@@ -129,13 +141,13 @@ export function buildTheme(settings: ThemeSettings) {
             --color-neutral-700: ${COLOR_NEUTRAL_700};
             --color-neutral-600: ${COLOR_NEUTRAL_600};
             --color-neutral-500: ${COLOR_NEUTRAL_500};
-            --color-background-default: ${backgroundColor};
-            --color-text-primary: ${textColor};
-            --color-surface: ${surfaceColor};
-            --color-outline: ${outlineColor};
-            --color-primary-main: ${primaryColor};
-            --color-secondary-main: ${secondaryMain};
-            --color-secondary-contrast: ${secondaryContrast};
+            --color-background-default: ${semanticTokens.color.bg.canvas.default};
+            --color-text-primary: ${semanticTokens.color.text.primary};
+            --color-surface: ${semanticTokens.color.bg.canvas.elevated};
+            --color-outline: ${semanticTokens.color.border.default};
+            --color-primary-main: ${semanticTokens.color.action.primary.default};
+            --color-secondary-main: ${semanticTokens.color.action.secondary.default};
+            --color-secondary-contrast: ${semanticTokens.color.action.secondary.text};
           }
           html {
             font-synthesis: none;
@@ -187,9 +199,9 @@ export function buildTheme(settings: ThemeSettings) {
       MuiAppBar: {
         styleOverrides: {
           root: {
-            backgroundColor: isDark ? COLOR_SURFACE_DARK : COLOR_BACKGROUND_DARK,
-            color: isDark ? textColor : COLOR_BACKGROUND_LIGHT,
-            borderBottom: `2px solid ${outlineColor}`,
+            backgroundColor: semanticTokens.color.bg.canvas.elevated,
+            color: semanticTokens.color.text.primary,
+            borderBottom: `2px solid ${semanticTokens.color.border.default}`,
             boxShadow: 'none',
           },
         },
@@ -197,8 +209,8 @@ export function buildTheme(settings: ThemeSettings) {
       MuiPaper: {
         styleOverrides: {
           root: {
-            backgroundColor: surfaceColor,
-            border: `2px solid ${outlineColor}`,
+            backgroundColor: semanticTokens.color.bg.canvas.elevated,
+            border: `2px solid ${semanticTokens.color.border.default}`,
             boxShadow: 'none',
           },
         },
@@ -206,8 +218,8 @@ export function buildTheme(settings: ThemeSettings) {
       MuiCard: {
         styleOverrides: {
           root: {
-            backgroundColor: surfaceColor,
-            border: `2px solid ${outlineColor}`,
+            backgroundColor: semanticTokens.color.bg.canvas.elevated,
+            border: `2px solid ${semanticTokens.color.border.default}`,
             boxShadow: 'none',
           },
         },
@@ -227,7 +239,7 @@ export function buildTheme(settings: ThemeSettings) {
             boxShadow: 'none',
             textTransform: 'none' as const,
             '&:focus, &:focus-visible': {
-              outline: `3px solid ${primaryColor}`,
+              outline: `3px solid ${semanticTokens.color.focus.ring}`,
               outlineOffset: 2,
             },
             '&:hover': {
@@ -235,24 +247,24 @@ export function buildTheme(settings: ThemeSettings) {
             },
           },
           containedPrimary: {
-            backgroundColor: primaryColor,
-            borderColor: outlineColor,
-            color: buttonTextColor,
+            backgroundColor: semanticTokens.color.action.primary.default,
+            borderColor: semanticTokens.color.border.default,
+            color: semanticTokens.color.action.primary.text,
           },
           containedSecondary: {
-            backgroundColor: secondaryMain,
-            borderColor: isDark ? outlineColor : surfaceColor,
-            color: buttonTextColor,
+            backgroundColor: semanticTokens.color.action.secondary.default,
+            borderColor: semanticTokens.color.border.default,
+            color: semanticTokens.color.action.secondary.text,
           },
           outlinedPrimary: {
-            backgroundColor: surfaceColor,
-            borderColor: outlineColor,
-            color: buttonTextColor,
+            backgroundColor: semanticTokens.color.bg.canvas.elevated,
+            borderColor: semanticTokens.color.border.default,
+            color: semanticTokens.color.action.primary.text,
           },
           outlinedSecondary: {
-            backgroundColor: secondaryMain,
-            borderColor: isDark ? outlineColor : surfaceColor,
-            color: buttonTextColor,
+            backgroundColor: semanticTokens.color.action.secondary.default,
+            borderColor: semanticTokens.color.border.default,
+            color: semanticTokens.color.action.secondary.text,
           },
         },
       },
@@ -266,16 +278,16 @@ export function buildTheme(settings: ThemeSettings) {
       MuiOutlinedInput: {
         styleOverrides: {
           root: {
-            backgroundColor: surfaceColor,
+            backgroundColor: semanticTokens.color.bg.canvas.elevated,
             '& .MuiOutlinedInput-notchedOutline': {
-              borderColor: outlineColor,
+              borderColor: semanticTokens.color.border.default,
               borderWidth: 2,
             },
             '&:hover .MuiOutlinedInput-notchedOutline': {
-              borderColor: primaryColor,
+              borderColor: semanticTokens.color.action.primary.default,
             },
             '&.Mui-focused .MuiOutlinedInput-notchedOutline': {
-              borderColor: primaryColor,
+              borderColor: semanticTokens.color.action.primary.default,
             },
           },
         },
