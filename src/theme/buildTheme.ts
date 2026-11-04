@@ -5,8 +5,8 @@
 
 import { createTheme } from '@mui/material/styles';
 import type { ThemeSettings } from './customization';
-import { resolveSemanticTokens } from './tokens';
-import type { SemanticThemeTokens } from './tokens';
+import { resolveComponentTokens, resolveSemanticTokens } from './tokens';
+import type { ComponentThemeTokens, SemanticThemeTokens } from './tokens';
 import {
   COLOR_BACKGROUND_DARK,
   COLOR_BACKGROUND_LIGHT,
@@ -37,6 +37,7 @@ declare module '@mui/material/styles' {
       veryRound: string;
     };
     semanticTokens: SemanticThemeTokens;
+    componentTokens: ComponentThemeTokens;
   }
 
   interface ThemeOptions {
@@ -48,6 +49,7 @@ declare module '@mui/material/styles' {
       veryRound?: string;
     };
     semanticTokens?: SemanticThemeTokens;
+    componentTokens?: ComponentThemeTokens;
   }
 }
 
@@ -77,6 +79,7 @@ export function buildTheme(settings: ThemeSettings) {
     textColor,
     buttonTextColor,
   });
+  const componentTokens = resolveComponentTokens(semanticTokens);
 
   // Surface and outline colors derived from semantic token intent and palette mode
   const surfaceColor = isDark ? semanticTokens.color.bg.page.alternate : semanticTokens.color.bg.canvas.elevated;
@@ -99,6 +102,7 @@ export function buildTheme(settings: ThemeSettings) {
 
   return createTheme({
     semanticTokens,
+    componentTokens,
     palette: {
       mode,
       primary: {
@@ -199,28 +203,29 @@ export function buildTheme(settings: ThemeSettings) {
       MuiAppBar: {
         styleOverrides: {
           root: {
-            backgroundColor: semanticTokens.color.bg.canvas.elevated,
-            color: semanticTokens.color.text.primary,
-            borderBottom: `2px solid ${semanticTokens.color.border.default}`,
-            boxShadow: 'none',
+            backgroundColor: componentTokens.appBar.background,
+            color: componentTokens.appBar.text,
+            borderBottom: `2px solid ${componentTokens.appBar.border}`,
+            boxShadow: componentTokens.appBar.shadow,
           },
         },
       },
       MuiPaper: {
         styleOverrides: {
           root: {
-            backgroundColor: semanticTokens.color.bg.canvas.elevated,
-            border: `2px solid ${semanticTokens.color.border.default}`,
-            boxShadow: 'none',
+            backgroundColor: componentTokens.panel.background,
+            border: `2px solid ${componentTokens.panel.border}`,
+            boxShadow: componentTokens.panel.shadow,
           },
         },
       },
       MuiCard: {
         styleOverrides: {
           root: {
-            backgroundColor: semanticTokens.color.bg.canvas.elevated,
-            border: `2px solid ${semanticTokens.color.border.default}`,
-            boxShadow: 'none',
+            backgroundColor: componentTokens.card.background,
+            border: `2px solid ${componentTokens.card.border}`,
+            boxShadow: componentTokens.card.shadow,
+            borderRadius: componentTokens.card.radius,
           },
         },
       },
@@ -229,7 +234,7 @@ export function buildTheme(settings: ThemeSettings) {
           root: {
             borderWidth: 2,
             borderStyle: 'solid',
-            borderRadius: baseRadius,
+            borderRadius: componentTokens.button.primary.radius,
             padding: '0.6em 1.2em',
             fontSize: '1em',
             fontWeight: 500,
@@ -239,7 +244,7 @@ export function buildTheme(settings: ThemeSettings) {
             boxShadow: 'none',
             textTransform: 'none' as const,
             '&:focus, &:focus-visible': {
-              outline: `3px solid ${semanticTokens.color.focus.ring}`,
+              outline: `3px solid ${componentTokens.button.primary.focusRing}`,
               outlineOffset: 2,
             },
             '&:hover': {
@@ -247,47 +252,80 @@ export function buildTheme(settings: ThemeSettings) {
             },
           },
           containedPrimary: {
-            backgroundColor: semanticTokens.color.action.primary.default,
-            borderColor: semanticTokens.color.border.default,
-            color: semanticTokens.color.action.primary.text,
+            backgroundColor: componentTokens.button.primary.background,
+            borderColor: componentTokens.button.primary.border,
+            color: componentTokens.button.primary.text,
           },
           containedSecondary: {
-            backgroundColor: semanticTokens.color.action.secondary.default,
-            borderColor: semanticTokens.color.border.default,
-            color: semanticTokens.color.action.secondary.text,
+            backgroundColor: componentTokens.button.secondary.background,
+            borderColor: componentTokens.button.secondary.border,
+            color: componentTokens.button.secondary.text,
           },
           outlinedPrimary: {
-            backgroundColor: semanticTokens.color.bg.canvas.elevated,
-            borderColor: semanticTokens.color.border.default,
-            color: semanticTokens.color.action.primary.text,
+            backgroundColor: componentTokens.card.background,
+            borderColor: componentTokens.button.primary.border,
+            color: componentTokens.button.primary.text,
           },
           outlinedSecondary: {
-            backgroundColor: semanticTokens.color.action.secondary.default,
-            borderColor: semanticTokens.color.border.default,
-            color: semanticTokens.color.action.secondary.text,
+            backgroundColor: componentTokens.button.secondary.background,
+            borderColor: componentTokens.button.secondary.border,
+            color: componentTokens.button.secondary.text,
+          },
+        },
+      },
+      MuiButtonBase: {
+        styleOverrides: {
+          root: {
+            '&:focus-visible': {
+              outline: `3px solid ${componentTokens.button.primary.focusRing}`,
+              outlineOffset: 2,
+            },
+          },
+        },
+      },
+      MuiIconButton: {
+        styleOverrides: {
+          root: {
+            '&:focus-visible': {
+              outline: `3px solid ${componentTokens.button.primary.focusRing}`,
+              outlineOffset: 2,
+            },
+          },
+        },
+      },
+      MuiToggleButton: {
+        styleOverrides: {
+          root: {
+            '&.Mui-focusVisible': {
+              outline: `3px solid ${componentTokens.button.primary.focusRing}`,
+              outlineOffset: 2,
+            },
           },
         },
       },
       MuiChip: {
         styleOverrides: {
           root: {
-            border: `1px solid ${outlineColor}`,
+            border: `1px solid ${componentTokens.button.primary.border}`,
           },
         },
       },
       MuiOutlinedInput: {
         styleOverrides: {
           root: {
-            backgroundColor: semanticTokens.color.bg.canvas.elevated,
+            backgroundColor: componentTokens.input.background,
             '& .MuiOutlinedInput-notchedOutline': {
-              borderColor: semanticTokens.color.border.default,
+              borderColor: componentTokens.input.border,
               borderWidth: 2,
             },
             '&:hover .MuiOutlinedInput-notchedOutline': {
-              borderColor: semanticTokens.color.action.primary.default,
+              borderColor: componentTokens.input.focusBorder,
             },
             '&.Mui-focused .MuiOutlinedInput-notchedOutline': {
-              borderColor: semanticTokens.color.action.primary.default,
+              borderColor: componentTokens.input.focusBorder,
+            },
+            '&.Mui-focused': {
+              boxShadow: `0 0 0 3px ${componentTokens.button.primary.focusRing}33`,
             },
           },
         },

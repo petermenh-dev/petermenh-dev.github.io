@@ -162,6 +162,7 @@ function ColorControl({
           component="input"
           type="color"
           value={localValue}
+          aria-label={`${label} color`}
           onChange={(e: React.ChangeEvent<HTMLInputElement>) => handleColorPickerChange(e.target.value)}
           sx={{
             width: 40,
@@ -172,6 +173,11 @@ function ColorControl({
             cursor: 'pointer',
             padding: 0,
             backgroundColor: 'transparent',
+            '&:focus-visible': {
+              outline: '3px solid',
+              outlineColor: 'primary.main',
+              outlineOffset: 2,
+            },
           }}
         />
         <TextField
@@ -180,6 +186,8 @@ function ColorControl({
           rounded
           value={localValue}
           placeholder="#rrggbb"
+          aria-label={`${label} hex value`}
+          inputProps={{ 'aria-label': `${label} hex value`, 'inputMode': 'text' }}
           onChange={(e) => setLocalValue(e.target.value)}
           onBlur={handleTextBlur}
           error={localValue.trim() !== '' && normalizeHex(localValue) === null}
@@ -193,18 +201,43 @@ function ColorControl({
 /** Reusable expandable section component */
 function ExpandableSection({ title, children }: { title: string; children: React.ReactNode }) {
   const [open, setOpen] = React.useState(false);
+  const sectionId = React.useMemo(() => `theme-section-${title.toLowerCase().replace(/\s+/g, '-')}`, [title]);
+
+  const handleKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
+    if (event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault();
+      setOpen((current) => !current);
+    }
+  };
 
   return (
     <Box sx={{ mb: 3 }}>
       <Box
+        component="button"
+        type="button"
+        aria-expanded={open}
+        aria-controls={sectionId}
         sx={{
+          width: '100%',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between',
           cursor: 'pointer',
           mb: open ? 2 : 0,
+          background: 'transparent',
+          border: 'none',
+          padding: 0,
+          textAlign: 'left',
+          color: 'inherit',
+          '&:focus-visible': {
+            outline: '3px solid',
+            outlineColor: 'primary.main',
+            outlineOffset: 2,
+            borderRadius: 1,
+          },
         }}
         onClick={() => setOpen(!open)}
+        onKeyDown={handleKeyDown}
       >
         <Typography
           variant="subtitle1"
@@ -214,7 +247,7 @@ function ExpandableSection({ title, children }: { title: string; children: React
         </Typography>
         {open ? <ExpandLessIcon /> : <ExpandMoreIcon />}
       </Box>
-      {open && <Box>{children}</Box>}
+      {open && <Box id={sectionId}>{children}</Box>}
     </Box>
   );
 }

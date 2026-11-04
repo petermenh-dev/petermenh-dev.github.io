@@ -20,6 +20,7 @@ import {
   LIGHT_MODE_DEFAULTS,
 } from './customization';
 import { buildTheme } from './buildTheme';
+import { sanitizeThemeSettings } from './contrast';
 import {
   clearThemeSettings,
   loadThemeSettings,
@@ -69,7 +70,7 @@ export function ThemeCustomizationProvider({
 }: ThemeCustomizationProviderProps) {
   // Hydrate from localStorage on first render; fall back to defaults.
   const [settings, setSettings] = useState<ThemeSettings>(
-    () => loadThemeSettings() ?? DEFAULT_SETTINGS,
+    () => sanitizeThemeSettings(loadThemeSettings() ?? DEFAULT_SETTINGS),
   );
 
   // Persist on every settings change.
@@ -89,9 +90,10 @@ export function ThemeCustomizationProvider({
         if (key === 'mode') {
           const modeDefaults =
             value === 'dark' ? DARK_MODE_DEFAULTS : LIGHT_MODE_DEFAULTS;
-          return { ...updated, ...modeDefaults };
+          return sanitizeThemeSettings({ ...updated, ...modeDefaults });
         }
-        return updated;
+
+        return sanitizeThemeSettings(updated);
       });
     },
     [],
@@ -100,7 +102,7 @@ export function ThemeCustomizationProvider({
   /** Reset to defaults and wipe storage so the next load starts fresh. */
   const resetSettings = useCallback(() => {
     clearThemeSettings();
-    setSettings(DEFAULT_SETTINGS);
+    setSettings(sanitizeThemeSettings(DEFAULT_SETTINGS));
   }, []);
 
   // Rebuild the MUI theme only when settings actually change.
