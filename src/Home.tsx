@@ -179,8 +179,8 @@ export default function Home() {
                 sx={{
                   mt: 2,
                   display: 'grid',
-                  gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))',
-                  gap: 2,
+                  gridTemplateColumns: 'repeat(auto-fit, minmax(min(300px, 100%), 1fr))',
+                  gap: 8,
                   alignItems: 'stretch',
                 }}
               >
@@ -194,7 +194,8 @@ export default function Home() {
                       sx={{
                         height: '100%',
                         borderRadius: '64px 0',
-                        width: '300px',
+                        width: '100%',
+                        minWidth: 0,
                       }}
                     >
                       <CardActionArea
