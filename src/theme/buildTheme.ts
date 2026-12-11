@@ -8,22 +8,12 @@ import type { ThemeSettings } from './customization';
 import { resolveComponentTokens, resolveSemanticTokens } from './tokens';
 import type { ComponentThemeTokens, SemanticThemeTokens } from './tokens';
 import {
-  COLOR_BACKGROUND_DARK,
-  COLOR_BACKGROUND_LIGHT,
   COLOR_NEUTRAL_100,
   COLOR_NEUTRAL_500,
   COLOR_NEUTRAL_600,
   COLOR_NEUTRAL_700,
   COLOR_NEUTRAL_800,
   COLOR_NEUTRAL_900,
-  COLOR_OFF_WHITE,
-  COLOR_OUTLINE_LIGHT,
-  COLOR_SURFACE_DARK,
-  COLOR_SURFACE_LIGHT,
-  COLOR_TEXT_DARK_CONTRAST,
-  COLOR_TEXT_MUTED_DARK,
-  COLOR_TEXT_MUTED_LIGHT,
-  COLOR_WHITE,
 } from './colors';
 
 // Extend MUI theme types to include our custom border radius tokens.
@@ -71,7 +61,6 @@ export function buildTheme(settings: ThemeSettings) {
     buttonTextColor,
   } = settings;
 
-  const isDark = mode === 'dark';
   const semanticTokens = resolveSemanticTokens({
     mode,
     primaryColor,
@@ -82,8 +71,6 @@ export function buildTheme(settings: ThemeSettings) {
   const componentTokens = resolveComponentTokens(semanticTokens);
 
   // Surface and outline colors derived from semantic token intent and palette mode
-  const surfaceColor = isDark ? semanticTokens.color.bg.page.alternate : semanticTokens.color.bg.canvas.elevated;
-  const outlineColor = semanticTokens.color.border.default;
   const secondaryMain = semanticTokens.color.action.secondary.default;
   const secondaryContrast = semanticTokens.color.action.secondary.text;
 

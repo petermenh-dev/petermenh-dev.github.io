@@ -1,7 +1,10 @@
 import type { Preview } from '@storybook/react-vite'
 import React from 'react';
 import { ThemeProvider } from '@mui/material/styles';
-import { theme } from '../src/theme';
+import { DEFAULT_SETTINGS } from '../src/theme/customization';
+import { buildTheme } from '../src/theme/buildTheme';
+
+const theme = buildTheme(DEFAULT_SETTINGS);
 
 const preview: Preview = {
   parameters: {

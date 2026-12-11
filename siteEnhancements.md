@@ -352,3 +352,157 @@ The next incremental steps would be:
 4. then decide whether any larger components should become composition-based
 
 That sequence gives the best balance between maintainability, design flexibility, and accessibility without forcing large refactors before the patterns are fully understood.
+
+---
+
+## 6. Prioritized implementation checklist
+
+This checklist is ordered for highest impact first and lowest implementation risk early. It is written as an execution plan only; no code changes are included yet.
+
+### Phase 1 (highest value): Token architecture and cleanup
+
+Goal: make tokens the single source of truth so color, dark/light mode, and shape changes are safe and fast.
+
+- [ ] 1.1 Inventory existing style values
+	- Collect all colors, spacing values, radii, typography sizes, focus ring values, and elevation/border usage from the theme and component styles.
+	- Record where each value is currently defined and where it is consumed.
+	- Outcome: a complete token inventory map.
+
+- [ ] 1.2 Create token taxonomy
+	- Define primitive tokens (raw values), semantic tokens (meaning-based), and component tokens (component-scoped).
+	- Approve naming rules before migration starts.
+	- Outcome: a stable token naming contract.
+
+- [ ] 1.3 Introduce token module structure
+	- Plan a theme token folder with clear boundaries:
+		- primitive tokens
+		- semantic resolver
+		- component token mapping
+	- Keep compatibility aliases during transition to avoid wide breakage.
+	- Outcome: one canonical token architecture.
+
+- [ ] 1.4 Unify theme generation around a single factory
+	- Consolidate duplicated theme setup into one canonical theme builder path.
+	- Keep theme typing/module augmentation in one place.
+	- Outcome: no drift between static and runtime theme definitions.
+
+- [ ] 1.5 Replace direct raw style usage with token references
+	- Prioritize global theme overrides and common components first.
+	- Keep inline styles only for true runtime or one-off visual overrides.
+	- Outcome: predictable theme behavior when swapping brand or mode values.
+
+- [ ] 1.6 Add token governance guardrails
+	- Add lint/review rules to block new raw hex usage outside token files.
+	- Document allowed exceptions (for example temporary migration shims).
+	- Outcome: token discipline is maintained over time.
+
+### Phase 2: Semantic mode logic and contrast safety
+
+Goal: prevent invalid visual combinations while preserving customizability.
+
+- [ ] 2.1 Define semantic palettes for light and dark modes
+	- Define required semantic outputs: surface layers, text hierarchy, interactive states, borders, focus, disabled.
+	- Outcome: complete semantic color contract.
+
+- [ ] 2.2 Add contrast validation strategy
+	- Define WCAG thresholds for body text, large text, and non-text interactive indicators.
+	- Plan where validation runs: on input change, on commit, and before persistence.
+	- Outcome: measurable accessibility safeguards for theme edits.
+
+- [ ] 2.3 Add fallback rules for invalid color combinations
+	- Specify adjustment behavior when contrast fails.
+	- Decide whether to auto-correct, warn, or block persistence.
+	- Outcome: resilient runtime theming under user customization.
+
+### Phase 3: Component architecture decisions (selective composition)
+
+Goal: improve maintainability without over-engineering wrappers.
+
+- [ ] 3.1 Classify components by complexity tier
+	- Tier A: thin wrappers (keep simple)
+	- Tier B: repeated nested structure (candidate for composition)
+	- Tier C: complex stateful composites (candidate for compound patterns)
+	- Outcome: objective criteria for refactoring decisions.
+
+- [ ] 3.2 Keep simple wrappers as wrappers
+	- Preserve atomic wrappers unless there is a repeated multi-part API need.
+	- Outcome: avoids unnecessary abstraction cost.
+
+- [ ] 3.3 Refactor high-complexity UI areas to composition-first structure
+	- Start with the theme customizer, where repeated section and control patterns already exist.
+	- Outcome: clearer API boundaries and easier incremental enhancement.
+
+### Phase 4: Modern coding standards upgrades
+
+Goal: modernize reliability, maintainability, and developer velocity standards around the design system.
+
+- [ ] 4.1 Type safety and API consistency
+	- Use strict TypeScript patterns for component props and public APIs.
+	- Avoid any-casts in theme access paths.
+	- Prefer discriminated unions for variant-heavy components.
+
+- [ ] 4.2 State and side-effect hygiene
+	- Keep theme derivation pure and deterministic.
+	- Separate state mutation from token/palette derivation.
+	- Define clear boundaries for persisted settings versus computed theme values.
+
+- [ ] 4.3 Performance standards
+	- Define acceptable rerender behavior for live theme updates.
+	- Memoize expensive style derivations and avoid avoidable global churn.
+	- Add profiling checkpoints before and after token migration.
+
+- [ ] 4.4 Testing standards
+	- Add unit coverage for token resolution and mode switching.
+	- Add Storybook visual regression baselines for key themes.
+	- Add interaction tests for customizer behavior and reset flow.
+
+- [ ] 4.5 Documentation standards
+	- Maintain a concise design-system contract: token layers, naming, allowed overrides, and migration rules.
+	- Keep implementation docs close to theme modules.
+
+- [ ] 4.6 Dependency and upgrade standards
+	- Set version policy for MUI and related theme tooling.
+	- Define upgrade cadence and changelog review process.
+
+### Phase 5: Delivery sequencing and risk control
+
+Goal: ship safely in small slices.
+
+- [ ] 5.1 Execute migration in vertical slices
+	- Move one token category at a time (for example color, then radius, then spacing).
+	- Validate each slice with tests and visual checks before continuing.
+
+- [ ] 5.2 Define rollback and feature-flag plan
+	- Ensure runtime customization can fall back to stable defaults if a slice regresses.
+	- Keep migration shims until replacement usage is complete.
+
+- [ ] 5.3 Define completion criteria per phase
+	- Each phase should have clear acceptance criteria and evidence artifacts.
+
+### Phase 6 (final pass): Accessibility audit and remediation pass
+
+Goal: finalize with a dedicated, system-level a11y quality gate after token and architecture work settles.
+
+- [ ] 6.1 Keyboard and semantic interaction audit
+	- Verify all clickable containers are semantic interactive controls.
+	- Ensure tab order, escape behavior, and expansion semantics are correct.
+
+- [ ] 6.2 Screen reader and naming audit
+	- Confirm meaningful labels for icon-only and custom controls.
+	- Verify state announcements for toggle and expandable controls.
+
+- [ ] 6.3 Visual accessibility audit
+	- Validate contrast for text, borders, focus indicators, and interactive states in both light and dark modes.
+	- Validate reduced-motion behavior for animated transitions.
+
+- [ ] 6.4 Automated a11y checks and regression gates
+	- Add automated checks for key pages and interactive controls.
+	- Add a release checklist item requiring a11y pass results.
+
+---
+
+## 7. Suggested tracking approach
+
+For now, keeping the checklist in this file is appropriate so strategy and implementation plan stay together.
+
+Create a separate checklist file only when execution starts and work is split across multiple pull requests. At that point, a dedicated implementation tracker can hold status, ownership, and links to commits while this file remains the long-form rationale.
