@@ -14,6 +14,9 @@ import {
 } from './components';
 import Resume from './components/ResumeReact';
 import ThemeCustomizerPanel, { THEME_CUSTOMIZER_STRIP_WIDTH } from './components/ThemeCustomizer';
+import resumeHtmlImg from './assets/resume_img_html.jpeg';
+import resumeReactImg from './assets/resume_img_react.jpeg';
+import storybookImg from './assets/storybook_img.jpeg';
 
 const storybookUrl = import.meta.env.DEV
   ? 'http://localhost:6006'
@@ -35,21 +38,21 @@ const PORTFOLIO_SECTIONS: PortfolioSection[] = [
     id: 'design-system',
     title: 'Design System',
     description: 'Browse the Storybook component library and design tokens.',
-    mediaImage: 'https://images.unsplash.com/photo-1545239351-1141bd82e8a6?auto=format&fit=crop&w=1400&q=80',
+    mediaImage: storybookImg,
     mediaAlt: 'UI sketches and design boards',
   },
   {
     id: 'resume-html',
     title: 'Resume (HTML)',
     description: 'View the standalone HTML resume version.',
-    mediaImage: 'https://images.unsplash.com/photo-1455390582262-044cdead277a?auto=format&fit=crop&w=1400&q=80',
+    mediaImage: resumeHtmlImg,
     mediaAlt: 'Notebook with resume notes',
   },
   {
     id: 'resume-react',
     title: 'Resume (React)',
     description: 'Explore the React-based resume presentation.',
-    mediaImage: 'https://images.unsplash.com/photo-1498050108023-c5249f4df085?auto=format&fit=crop&w=1400&q=80',
+    mediaImage: resumeReactImg,
     mediaAlt: 'Developer workstation with code',
   },
 ];
@@ -190,6 +193,8 @@ export default function Home() {
                       elevationVariant="low"
                       sx={{
                         height: '100%',
+                        borderRadius: '64px 0',
+                        width: '300px',
                       }}
                     >
                       <CardActionArea
@@ -200,7 +205,7 @@ export default function Home() {
                           component="img"
                           image={section.mediaImage}
                           alt={section.mediaAlt}
-                          sx={{ height: { xs: 140, sm: 160 } }}
+                          sx={{ height: { xs: 240, sm: 300 } }}
                         />
                         <CardContent>
                           <Typography variant="h6" sx={{ fontWeight: 700, mb: 0.75 }}>
