@@ -67,6 +67,10 @@ export function buildTheme(settings: ThemeSettings) {
     backgroundColor,
     textColor,
     buttonTextColor,
+    fontFamily,
+    baseFontSize,
+    spacingScale,
+    borderRadiusScale,
   });
   const componentTokens = resolveComponentTokens(semanticTokens);
 
@@ -74,14 +78,14 @@ export function buildTheme(settings: ThemeSettings) {
   const secondaryMain = semanticTokens.color.action.secondary.default;
   const secondaryContrast = semanticTokens.color.action.secondary.text;
 
-  // Border radius values scaled by the user's factor
-  const baseRadius = Math.round(borderRadiusScale * 8);
+  // Border radius values scaled by the semantic runtime configuration.
+  const baseRadius = Math.round(semanticTokens.runtime.borderRadiusScale * 8);
   const customBorderRadius = {
-    none: '0px',
-    slightlyRound: `${Math.round(borderRadiusScale * 4)}px`,
-    semiRound: `${Math.round(borderRadiusScale * 8)}px`,
-    rounded: `${Math.round(borderRadiusScale * 16)}px`,
-    veryRound: `${Math.round(borderRadiusScale * 40)}px`,
+    none: semanticTokens.radius.none,
+    slightlyRound: `${Math.round(semanticTokens.runtime.borderRadiusScale * 4)}px`,
+    semiRound: `${Math.round(semanticTokens.runtime.borderRadiusScale * 8)}px`,
+    rounded: `${Math.round(semanticTokens.runtime.borderRadiusScale * 16)}px`,
+    veryRound: `${Math.round(semanticTokens.runtime.borderRadiusScale * 40)}px`,
   };
 
   // The CSS filter for the invert-colors feature; hue-rotate keeps skin tones bearable
@@ -111,13 +115,13 @@ export function buildTheme(settings: ThemeSettings) {
       divider: semanticTokens.color.border.default,
     },
     typography: {
-      fontFamily: `"${fontFamily}", Helvetica, sans-serif`,
-      fontSize: baseFontSize,
-      h1: { fontWeight: 600 },
-      h2: { fontWeight: 600 },
-      h3: { fontWeight: 600 },
+      fontFamily: semanticTokens.type.family.sans,
+      fontSize: semanticTokens.type.body.size,
+      h1: { fontWeight: semanticTokens.type.heading.weight },
+      h2: { fontWeight: semanticTokens.type.heading.weight },
+      h3: { fontWeight: semanticTokens.type.heading.weight },
     },
-    spacing: spacingScale,
+    spacing: semanticTokens.runtime.spacingScale,
     shape: {
       borderRadius: baseRadius,
     },
@@ -152,10 +156,10 @@ export function buildTheme(settings: ThemeSettings) {
             padding: 0;
           }
           body {
-            font-family: "${fontFamily}", Helvetica, sans-serif;
-            background-color: ${backgroundColor};
-            color: ${textColor};
-            line-height: 1.6;
+            font-family: ${semanticTokens.type.family.sans};
+            background-color: ${semanticTokens.color.bg.canvas.default};
+            color: ${semanticTokens.color.text.primary};
+            line-height: ${semanticTokens.type.body.lineHeight};
             min-width: 320px;
             min-height: 100vh;
             overflow-y: scroll;
@@ -173,8 +177,8 @@ export function buildTheme(settings: ThemeSettings) {
             display: block;
           }
           h1, h2, h3, h4, h5, h6 {
-            font-weight: 600;
-            line-height: 1.2;
+            font-weight: ${semanticTokens.type.heading.weight};
+            line-height: ${semanticTokens.type.heading.lineHeight};
           }
           h1 {
             font-size: 3.2em;
@@ -219,23 +223,23 @@ export function buildTheme(settings: ThemeSettings) {
       MuiButton: {
         styleOverrides: {
           root: {
-            borderWidth: 2,
-            borderStyle: 'solid',
+            borderWidth: Number.parseInt(semanticTokens.border.width[2], 10),
+            borderStyle: semanticTokens.border.style.solid,
             borderRadius: componentTokens.button.primary.radius,
             padding: '0.6em 1.2em',
             fontSize: '1em',
-            fontWeight: 500,
+            fontWeight: semanticTokens.type.label.weight,
             fontFamily: 'inherit',
             cursor: 'pointer',
-            transition: 'background-color 0.25s, border-color 0.25s, color 0.25s',
-            boxShadow: 'none',
+            transition: `background-color ${semanticTokens.motion.duration.normal}ms ${semanticTokens.motion.easing.standard}, border-color ${semanticTokens.motion.duration.normal}ms ${semanticTokens.motion.easing.standard}, color ${semanticTokens.motion.duration.normal}ms ${semanticTokens.motion.easing.standard}`,
+            boxShadow: semanticTokens.shadow.none,
             textTransform: 'none' as const,
             '&:focus, &:focus-visible': {
               outline: `3px solid ${componentTokens.button.primary.focusRing}`,
               outlineOffset: 2,
             },
             '&:hover': {
-              boxShadow: 'none',
+              boxShadow: semanticTokens.shadow.none,
             },
           },
           containedPrimary: {

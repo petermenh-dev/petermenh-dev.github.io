@@ -109,6 +109,12 @@ export interface SemanticThemeTokens {
   color: SemanticColorTokens;
   spacing: SemanticSpacingTokens;
   type: SemanticTypographyTokens;
+  runtime: {
+    fontFamily: string;
+    baseFontSize: number;
+    spacingScale: number;
+    borderRadiusScale: number;
+  };
   radius: typeof primitiveRadius;
   border: typeof primitiveBorder;
   shadow: typeof primitiveShadow;
@@ -123,8 +129,22 @@ export function resolveSemanticTokens(config: {
   backgroundColor: string;
   textColor: string;
   buttonTextColor: string;
+  fontFamily?: string;
+  baseFontSize?: number;
+  spacingScale?: number;
+  borderRadiusScale?: number;
 }): SemanticThemeTokens {
-  const { mode, primaryColor, backgroundColor, textColor, buttonTextColor } = config;
+  const {
+    mode,
+    primaryColor,
+    backgroundColor,
+    textColor,
+    buttonTextColor,
+    fontFamily = 'Arial',
+    baseFontSize = primitiveTypography.fontSize.md,
+    spacingScale = 8,
+    borderRadiusScale = 1,
+  } = config;
   const isDark = mode === 'dark';
 
   const color: SemanticColorTokens = {
@@ -178,25 +198,26 @@ export function resolveSemanticTokens(config: {
     },
   };
 
+  const spacingScaleRatio = spacingScale / 8;
   const spacing: SemanticSpacingTokens = {
     layout: {
-      section: primitiveSpacing[6],
-      content: primitiveSpacing[4],
+      section: Math.round(primitiveSpacing[6] * spacingScaleRatio),
+      content: Math.round(primitiveSpacing[4] * spacingScaleRatio),
     },
     component: {
-      gap: primitiveSpacing[2],
-      padding: primitiveSpacing[4],
+      gap: Math.round(primitiveSpacing[2] * spacingScaleRatio),
+      padding: Math.round(primitiveSpacing[4] * spacingScaleRatio),
     },
   };
 
   const type: SemanticTypographyTokens = {
     family: {
-      sans: primitiveTypography.fontFamily.sans,
+      sans: `"${fontFamily}", Helvetica, sans-serif`,
       serif: primitiveTypography.fontFamily.serif,
       mono: primitiveTypography.fontFamily.mono,
     },
     body: {
-      size: primitiveTypography.fontSize.md,
+      size: baseFontSize,
       lineHeight: primitiveTypography.lineHeight.body,
       weight: primitiveTypography.fontWeight.regular,
     },
@@ -217,6 +238,12 @@ export function resolveSemanticTokens(config: {
     color,
     spacing,
     type,
+    runtime: {
+      fontFamily,
+      baseFontSize,
+      spacingScale,
+      borderRadiusScale,
+    },
     radius: primitiveRadius,
     border: primitiveBorder,
     shadow: primitiveShadow,

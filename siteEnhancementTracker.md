@@ -6,6 +6,7 @@ Status legend:
 - [ ] Not started
 - [~] In progress
 - [x] Done
+- [-] Skipped for now; remember for later
 - [!] Blocked
 
 Recommended fields to fill as work progresses:
@@ -370,24 +371,24 @@ Do not start Category D until all three slices pass their validation gates.
   - Evidence: the legacy static `theme` export was removed from [src/theme/index.ts](src/theme/index.ts), and [\.storybook/preview.ts](.storybook/preview.ts) now creates Storybook themes through `buildTheme(DEFAULT_SETTINGS)`.
   - Definition of done: runtime theme build and legacy theme export no longer drift.
 
-- [ ] D2. Update the MUI theme to consume semantic and component tokens
-  - Owner:
-  - Target PR:
-  - Evidence:
+- [x] D2. Update the MUI theme to consume semantic and component tokens
+  - Owner: project design system work
+  - Target PR: complete
+  - Evidence: [src/theme/buildTheme.ts](src/theme/buildTheme.ts) now resolves runtime typography, spacing, radius, border, shadow, and motion through [src/theme/tokens/semantic.ts](src/theme/tokens/semantic.ts) and [src/theme/tokens/components.ts](src/theme/tokens/components.ts).
   - Definition of done: palette, spacing, border radius, typography, and motion all resolve through token categories.
 
-- [ ] D3. Validate theme customizer behavior against the new token system
-  - Owner:
-  - Target PR:
-  - Evidence:
+- [x] D3. Validate theme customizer behavior against the new token system
+  - Owner: project design system work
+  - Target PR: complete
+  - Evidence: manual check
   - Definition of done: customizer still updates the app correctly for all supported design settings.
 
 ### Category E: Validation and governance
 
-- [ ] E1. Add linting or review checks for token usage
-  - Owner:
-  - Target PR:
-  - Evidence:
+- [-] E1. Add linting or review checks for token usage
+  - Owner: deferred
+  - Target PR: later phase
+  - Evidence: explicitly skipped for now so the team can move to the quick side task and Phase 2; retain this item for a later governance pass.
   - Definition of done: new raw styling values are caught before merge.
 
 - [x] E2. Add visual regression and accessibility checks for the migrated categories
