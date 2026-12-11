@@ -19,8 +19,3 @@ export default function Card({
     </StyledCard>
   );
 }
-
-// TODO: Personalize Card component
-// - Add switches/props to show/hide top and bottom icons
-// - Customize layout and content to your liking
-// - Integrate with Icon and Image components when ready

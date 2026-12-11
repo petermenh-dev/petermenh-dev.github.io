@@ -28,6 +28,15 @@ export * from './Button/Button.types';
 export { default as Card } from './Card';
 export * from './Card/Card.types';
 
+export { default as CardActionArea } from './CardActionArea';
+export * from './CardActionArea/CardActionArea.types';
+
+export { default as CardContent } from './CardContent';
+export * from './CardContent/CardContent.types';
+
+export { default as CardMedia } from './CardMedia';
+export * from './CardMedia/CardMedia.types';
+
 export { default as Dialog } from './Dialog';
 export * from './Dialog/Dialog.types';
 
@@ -78,3 +87,21 @@ export * from './Typography/Typography.types';
 
 export { default as Tabs } from './Tabs';
 export * from './Tabs/Tabs.types';
+
+export { default as Autocomplete } from './Autocomplete';
+export * from './Autocomplete/Autocomplete.types';
+
+export { default as NumberField } from './NumberField';
+export * from './NumberField/NumberField.types';
+
+export { default as Select } from './Select';
+export * from './Select/Select.types';
+
+export { default as Slider } from './Slider';
+export * from './Slider/Slider.types';
+
+export { default as Switch } from './Switch';
+export * from './Switch/Switch.types';
+
+export { default as ToggleButton } from './ToggleButton';
+export * from './ToggleButton/ToggleButton.types';

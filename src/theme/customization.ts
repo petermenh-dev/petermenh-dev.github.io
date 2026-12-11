@@ -3,6 +3,13 @@
  * All live theme changes flow through ThemeSettings.
  */
 
+import {
+  COLOR_BACKGROUND_DARK,
+  COLOR_BACKGROUND_LIGHT,
+  COLOR_PRIMARY_GREEN,
+  COLOR_TEXT_DARK_CONTRAST,
+} from './colors';
+
 /** All editable theme settings available in the Theme Customizer sidebar. */
 export interface ThemeSettings {
   /** MUI palette mode — determines light or dark baseline surfaces */
@@ -30,18 +37,18 @@ export interface ThemeSettings {
   buttonTextColor: string;
 }
 
-/** Default settings matching the current portfolio light-mode theme. */
+/** Default settings matching the current portfolio dark-mode theme. */
 export const DEFAULT_SETTINGS: ThemeSettings = {
-  mode: 'light',
-  primaryColor: '#3fc443',
-  backgroundColor: '#f4fff2',
-  textColor: '#101311',
+  mode: 'dark',
+  primaryColor: COLOR_PRIMARY_GREEN,
+  backgroundColor: COLOR_BACKGROUND_DARK,
+  textColor: COLOR_BACKGROUND_LIGHT,
   borderRadiusScale: 1,
   fontFamily: 'Arial',
   baseFontSize: 16,
   spacingScale: 8,
   invertColors: false,
-  buttonTextColor: '#091109',
+  buttonTextColor: COLOR_TEXT_DARK_CONTRAST,
 };
 
 /**
@@ -49,18 +56,18 @@ export const DEFAULT_SETTINGS: ThemeSettings = {
  * Resets any manual color overrides so the user starts from a sensible dark baseline.
  */
 export const DARK_MODE_DEFAULTS: Pick<ThemeSettings, 'backgroundColor' | 'textColor' | 'buttonTextColor'> = {
-  backgroundColor: '#101311',
-  textColor: '#f4fff2',
-  buttonTextColor: '#f4fff2',
+  backgroundColor: COLOR_BACKGROUND_DARK,
+  textColor: COLOR_BACKGROUND_LIGHT,
+  buttonTextColor: COLOR_BACKGROUND_LIGHT,
 };
 
 /**
  * Background and text defaults applied automatically when switching back to light mode.
  */
 export const LIGHT_MODE_DEFAULTS: Pick<ThemeSettings, 'backgroundColor' | 'textColor' | 'buttonTextColor'> = {
-  backgroundColor: '#f4fff2',
-  textColor: '#101311',
-  buttonTextColor: '#091109',
+  backgroundColor: COLOR_BACKGROUND_LIGHT,
+  textColor: COLOR_BACKGROUND_DARK,
+  buttonTextColor: COLOR_TEXT_DARK_CONTRAST,
 };
 
 /** Curated list of font families available in the Theme Customizer. */
